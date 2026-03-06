@@ -1,0 +1,28 @@
+﻿# Ambiente virtual Python
+venv/
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Dados e modelo treinado (arquivos grandes)
+dados/online_retail_II.csv
+dados/chroma_db/
+dados/modelo_salvo/
+
+# Dependências Node
+frontend/node_modules/
+
+# Variáveis de ambiente
+.env
+.env.local
+
+# Sistemas operacionais
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/

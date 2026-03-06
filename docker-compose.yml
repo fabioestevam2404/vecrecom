@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+  # ─── VecRecom API ──────────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: vecrecom_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./dados:/app/dados        # ChromaDB + modelo persistidos em volume local
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TF_CPP_MIN_LOG_LEVEL=2
+      - OMP_NUM_THREADS=4
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/saude"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - rede_vecrecom
+
+  # ─── Alternativa: pgvector (extensão do PostgreSQL) ───────────────────────
+  # Descomente para usar pgvector no lugar do ChromaDB.
+  # Atualize servico_predicao.py:
+  #   - Substitua chamadas do chromadb por asyncpg + pgvector
+  #   - INSERT INTO clientes_emb (id, vec) VALUES ($1, $2::vector)
+  #   - SELECT id, vec <=> $1 AS dist FROM clientes_emb ORDER BY dist LIMIT 100
+  #
+  # pgvector:
+  #   image: pgvector/pgvector:pg16
+  #   container_name: vecrecom_pgvector
+  #   environment:
+  #     POSTGRES_DB: vecrecom
+  #     POSTGRES_USER: vecrecom
+  #     POSTGRES_PASSWORD: senha_segura
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - dados_pgvector:/var/lib/postgresql/data
+  #     - ./docker/inicializar_pgvector.sql:/docker-entrypoint-initdb.d/init.sql
+  #   networks:
+  #     - rede_vecrecom
+
+networks:
+  rede_vecrecom:
+    driver: bridge
+
+volumes:
+  dados_pgvector:
